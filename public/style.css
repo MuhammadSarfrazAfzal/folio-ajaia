@@ -95,10 +95,7 @@ svg {
   height: 17px;
   flex: none;
 }
-.brand svg {
-  width: 28px;
-  height: 28px;
-}
+
 button,
 input,
 select {
@@ -516,7 +513,7 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-/* 8StarOS web brand palette */
+/* Workspace palette */
 :root {
   color-scheme: light;
   --bg: #f7f8fa;
@@ -565,10 +562,7 @@ button:disabled {
   gap: 10px;
   flex: none;
 }
-.brand svg {
-  width: 30px;
-  height: 30px;
-}
+
 .theme-switch {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -838,4 +832,20 @@ button:focus-visible,
 }
 #login .cl-socialButtonsBlockButtonText {
   color: var(--text);
+}
+
+.brand img {
+  display: block;
+  object-fit: contain;
+}
+[data-theme="dark"] .ajaia-light,
+[data-theme="light"] .ajaia-dark {
+  display: none;
+}
+#gate .brand img {
+  width: 124px;
+  height: auto;
+}
+aside .brand {
+  padding-left: 0;
 }
