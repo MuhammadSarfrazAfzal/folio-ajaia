@@ -2,7 +2,7 @@
 
 [Open the live demo](https://folio-ajaia-six.vercel.app) · Sign in with Google or create a verified email and password account. The local review mode uses sample users.
 
-[Watch the 3-minute walkthrough](https://drive.google.com/file/d/1j5jOf9W0S5rdMcZPgyvC3Y1JkvQYauC-/view)
+[Watch the 3-minute walkthrough](https://drive.google.com/file/d/1zjpCyzcZdsbGbpGDqP8LJhHQ9bkMaVvz/view)
 
 ## Review
 
