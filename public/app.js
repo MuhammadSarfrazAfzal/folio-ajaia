@@ -522,17 +522,23 @@ async function start() {
     $(".profile").onkeydown = (e) => {
       if (e.key === "Enter") Clerk.openUserProfile();
     };
+    let signingOut = false;
     $("#logout").hidden = false;
     $("#logout").onclick = async () => {
       try {
         await flush();
+        signingOut = true;
+        document.body.classList.add("locked");
+        $("#login").textContent = "Signing out…";
         await Clerk.signOut({ redirectUrl: location.origin });
       } catch (e) {
+        signingOut = false;
+        document.body.classList.remove("locked");
         warn(e);
       }
     };
     Clerk.addListener(({ user: active }) => {
-      if (active?.id !== user) {
+      if (!signingOut && active?.id !== user) {
         document.body.classList.add("locked");
         location.reload();
       }
