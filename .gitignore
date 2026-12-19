@@ -1,0 +1,12 @@
+node_modules
+*.sqlite*
+.env*
+.vercel
+
+.vercel
+delivery/
+*.zip
+public/editor.js
+public/editor.css
+public/icons.js
+public/font.woff2

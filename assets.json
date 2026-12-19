@@ -1,0 +1,6 @@
+{
+  "editor.js": "quill/dist/quill.js",
+  "editor.css": "quill/dist/quill.snow.css",
+  "icons.js": "lucide/dist/umd/lucide.min.js",
+  "font.woff2": "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+}

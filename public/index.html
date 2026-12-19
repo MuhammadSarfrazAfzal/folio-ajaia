@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Folio · Documents</title>
+    <link rel="stylesheet" href="/editor.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/editor.js"></script>
+    <script defer src="/icons.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <span><i data-lucide="layers"></i></span>Folio<button
+          id="close"
+          aria-label="Close sidebar"
+        >
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <button class="primary" id="create">
+        <i data-lucide="plus"></i>New document
+      </button>
+      <button id="import"><i data-lucide="upload"></i>Import .txt</button>
+      <input hidden type="file" id="file" accept=".txt" />
+      <label
+        ><i data-lucide="search"></i
+        ><input type="search" id="search" placeholder="Search documents"
+      /></label>
+      <nav></nav>
+      <div class="profile">
+        <b id="avatar"></b>
+        <div><strong id="name"></strong><small>Switch demo user</small></div>
+        <i data-lucide="chevrons-up-down"></i
+        ><select aria-label="Switch demo user" id="user"></select>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="Documents">
+          <i data-lucide="menu"></i>
+        </button>
+        <input
+          aria-label="Document title"
+          id="title"
+          maxlength="100"
+          placeholder="Untitled document"
+        />
+        <button id="status" aria-live="polite"></button>
+        <button class="primary" id="share">
+          <i data-lucide="user-plus"></i>Share
+        </button>
+      </header>
+      <div id="bar">
+        <span class="ql-formats"
+          ><button class="ql-undo" aria-label="Undo">
+            <i data-lucide="undo-2"></i></button
+          ><button class="ql-redo" aria-label="Redo">
+            <i data-lucide="redo-2"></i></button
+        ></span>
+        <span class="ql-formats"
+          ><select class="ql-header" aria-label="Paragraph style">
+            <option selected value="">Normal</option>
+            <option value="1">Heading 1</option>
+            <option value="2">Heading 2</option>
+            <option value="3">Heading 3</option>
+          </select></span
+        >
+        <span class="ql-formats"
+          ><button class="ql-bold" aria-label="Bold"></button
+          ><button class="ql-italic" aria-label="Italic"></button
+          ><button class="ql-underline" aria-label="Underline"></button
+        ></span>
+        <span class="ql-formats"
+          ><button
+            class="ql-list"
+            value="ordered"
+            aria-label="Numbered list"
+          ></button
+          ><button
+            class="ql-list"
+            value="bullet"
+            aria-label="Bullet list"
+          ></button
+        ></span>
+        <button class="ql-clean" aria-label="Clear formatting"></button>
+      </div>
+      <section>
+        <article><div id="editor"></div></article>
+      </section>
+      <footer><span id="owner"></span><span id="words"></span></footer>
+    </main>
+    <dialog>
+      <button id="done" aria-label="Close"><i data-lucide="x"></i></button>
+      <h2>Document access</h2>
+      <p></p>
+      <div id="people"></div>
+    </dialog>
+    <div role="alert" hidden></div>
+  </body>
+</html>
