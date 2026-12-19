@@ -1,5 +1,6 @@
 # Folio
 
+[Open the live demo](https://folio-ajaia-six.vercel.app) · No login required. Use sample data only.
 A browser editor for handing a draft to a teammate. Use fictional content only. The three demo identities are selectable by anyone.
 
 ## Run locally
