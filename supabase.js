@@ -11,7 +11,7 @@ function supabase(env) {
   )
     throw Error("Missing Folio Supabase configuration");
   async function request(query, method = "GET", body) {
-    const response = await fetch(url + "/rest/v1/folio_documents?" + query, {
+    const response = await fetch(url + "/rest/v1/folio_private_documents?" + query, {
       method,
       redirect: "error",
       signal: AbortSignal.timeout(12000),

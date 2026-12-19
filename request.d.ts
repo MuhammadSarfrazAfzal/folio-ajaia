@@ -1,9 +1,10 @@
 declare namespace Express {
   interface Request {
-    user: number;
-    doc: Record<string, import("node:sqlite").SQLOutputValue> & {
+    user: number | string;
+    doc: {
+      members: (number | string)[];
       id: number;
-      owner: number;
+      owner: number | string;
       body: string;
       version: number;
     };

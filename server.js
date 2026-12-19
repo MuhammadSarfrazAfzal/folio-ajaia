@@ -122,6 +122,7 @@ function sqlite(file) {
 function createApp(
   file,
   store = file ? sqlite(file) : require("./supabase")(process.env),
+  auth = file ? null : require("./identity")(process.env),
 ) {
   const app = express();
   app.use(express.static("public"));
@@ -129,16 +130,46 @@ function createApp(
     app.get("/" + url, (_, res) =>
       res.sendFile(path.resolve("node_modules", asset)),
     );
-  app.use("/api", express.json({ limit: "1mb" }), (req, res, next) => {
-    res.set("Cache-Control", "no-store");
-    const id = req.get("X-User");
-    if (!/^[012]$/.test(id)) return res.sendStatus(401);
-    req.user = Number(id);
+  app.use("/api", express.json({ limit: "1mb" }), async (req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    if (req.path === "/config" && req.method === "GET")
+      return res.json({ key: auth?.key || null });
+    if (auth) {
+      const account = await auth.authenticate(req.get("Authorization"));
+      if (!account) return res.sendStatus(401);
+      res.locals.account = account;
+      req.user = account.id;
+    } else {
+      const id = req.get("X-User");
+      if (!/^[012]$/.test(id)) return res.sendStatus(401);
+      req.user = Number(id);
+    }
     next();
   });
-  app.get("/api/docs", async (req, res) =>
-    res.json({ users, docs: await store.list(req.user) }),
-  );
+  app.use("/api/admin", (_req, res, next) => {
+    if (!res.locals.account?.admin) return res.sendStatus(403);
+    next();
+  });
+  app.get("/api/admin/users", async (req, res) => {
+    const page = Number(req.query.page || 0);
+    if (!Number.isSafeInteger(page) || page < 0 || page > 100000)
+      return res.sendStatus(400);
+    res.json(await auth.list(page, String(req.query.q || "").slice(0, 120)));
+  });
+  app.post("/api/admin/users/:id", async (req, res) => {
+    if (req.params.id === res.locals.account.id) return res.sendStatus(403);
+    const status = await auth.manage(req.params.id, req.body?.action);
+    if (status !== 200) return res.sendStatus(status);
+    res.json({ ok: true });
+  });
+  app.get("/api/docs", async (req, res) => {
+    const docs = await store.list(req.user);
+    res.json({
+      users: auth ? { [req.user]: res.locals.account.email } : users,
+      docs,
+      account: res.locals.account,
+    });
+  });
   app.post("/api/docs", async (req, res) => {
     const { title, ops } = req.body ?? {};
     if (
@@ -165,9 +196,13 @@ function createApp(
     req.doc = doc;
     next();
   });
-  app.get("/api/docs/:id", ({ doc }, res) => {
+  app.get("/api/docs/:id", async ({ doc }, res) => {
     const { body, ...meta } = doc;
-    res.json({ ...meta, ops: JSON.parse(body) });
+    res.json({
+      ...meta,
+      ops: JSON.parse(body),
+      names: auth ? await auth.names([doc.owner, ...doc.members]) : undefined,
+    });
   });
   app.put("/api/docs/:id", async ({ doc, body, user }, res) => {
     const { title, ops, version } = body ?? {};
@@ -192,16 +227,18 @@ function createApp(
   });
   app.put("/api/docs/:id/access", async ({ doc, user, body }, res) => {
     if (doc.owner !== user) return res.sendStatus(403);
-    const { member, grant } = body ?? {};
-    if (
-      !Number.isInteger(member) ||
-      !users[member] ||
-      member === user ||
-      typeof grant !== "boolean"
-    )
+    const { grant, email } = body ?? {};
+    if (typeof grant !== "boolean") return res.sendStatus(400);
+    if (grant && doc.members.length >= 50) return res.sendStatus(400);
+    const member = auth && grant ? await auth.recipient(email) : body?.member;
+    if (auth) {
+      if (!member || (!grant && !doc.members.includes(member)))
+        return res.sendStatus(422);
+    } else if (!Number.isInteger(member) || !users[member])
       return res.sendStatus(400);
+    if (member === user) return res.sendStatus(400);
     if (!(await store.share(doc, member, grant))) return res.sendStatus(409);
-    res.json({ ok: true });
+    res.json({ ok: true, member });
   });
   app.use((err, req, res, next) => res.sendStatus(err.status || 500));
   return app;
@@ -216,6 +253,8 @@ if (require.main === module) {
   const file = cloud
     ? null
     : path.join(process.env.RAILWAY_VOLUME_MOUNT_PATH || ".", "folio.sqlite");
+  if (process.env.VERCEL && !cloud)
+    throw Error("Database configuration required");
   createApp(file).listen(process.env.PORT || 3100, () =>
     console.log("Folio storage:", cloud ? "Supabase" : "SQLite"),
   );

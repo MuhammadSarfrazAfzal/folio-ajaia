@@ -21,3 +21,7 @@ Add a comparison view when revisions diverge and automate the mobile and two-tab
 ## Hosted storage
 
 The configured server uses Supabase PostgREST. The SQLite description above applies to offline setup and tests. Supabase keeps membership on each folio_documents row. An RLS policy checks a server token digest before permitting access with the publishable key. Express still controls demo identities. Each update filters on the current version and access, while sharing writes check the previous membership array to prevent lost updates. A failed comparison returns 409. No project-wide secret key is used.
+
+## Authenticated Vercel release
+
+The simulated identity and original table described above apply to the earlier demo. The hosted API now requires a signed Clerk token, a matching active session, an approved origin and a verified primary email. Clerk owns Google OAuth, password verification and recovery. Access grants and ownership use Clerk IDs in folio_private_documents. Email lookup is limited to sharing with an exact primary address. Private documents have no association with the earlier sample identities. Admin requests require a server-side email allowlist check. Admin actions cannot target the acting account or another administrator. Vercel never enters the SQLite fallback.

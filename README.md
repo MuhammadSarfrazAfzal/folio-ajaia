@@ -1,28 +1,23 @@
 # Folio
 
-[Open the live demo](https://folio-ajaia-six.vercel.app) · No login required. Use sample data only.
-A browser editor for handing a draft to a teammate. Use fictional content only. The three demo identities are selectable by anyone.
+[Open Folio](https://folio-ajaia-six.vercel.app)
 
-## Run locally
+## Hosted application
 
-Use Node 24 LTS and npm. Extract the source archive and open a terminal in the directory containing package.json.
+Sign up with Google or verify an email address and password. Use the sign-in form's recovery option if you forget your password. Select your profile to manage your account. The assessment deployment uses Clerk development mode. Use sample content.
+
+Create a document and give it a title. Add formatting, wait for Saved and reload. Import accepts UTF-8 .txt files up to 100 KiB. Share with the verified primary email of a second registered account. That user can open the draft under Shared with me and edit it. Only owners can change access. Changes by other people appear on reopen. If two people edit the same revision, the second writer can save a copy.
+
+## Local review without cloud accounts
+
+Use Node 24 and npm in the extracted source directory.
 
 ```sh
 npm ci
 npm start
 ```
 
-Open http://localhost:3100 in a browser. Set PORT to override 3100. No keys, passwords, build step or external database required. The first start seeds folio.sqlite in the working directory. Keep that file across restarts.
-
-## Try it in two minutes
-
-1. Start as Maya Chen. Choose New document, type a title and press Enter. Add a heading, bold a phrase and make a list. Wait for Saved and reload.
-2. Choose Share and grant Leo Park access. Switch demo user at bottom left (inside the menu on phones). As Leo, find the draft under Shared with me. Edit it and wait for Saved.
-3. Switch back to Maya and reopen the draft to see Leo's change. Remove his access. Switch to Leo to verify it disappeared. Nina Patel is a third account for comparison.
-4. Import a UTF-8 .txt file up to 100 KiB. The filename becomes the title. Import creates a separate editable document and leaves the original untouched.
-5. Optional conflict check — open the same document in two tabs. After the first saves, edit the second. Use Save copy to preserve that draft separately. The new copy is private to the active account until shared.
-
-## Checks
+Open http://localhost:3100. With no configured services the local server uses SQLite and three switchable sample users. Start as Maya Chen, grant access to Leo Park, then switch to Leo. Nina Patel is an additional account. This isolated offline mode is for evaluation only. The Vercel function always requires authenticated cloud storage.
 
 ```sh
 npm test
@@ -30,14 +25,19 @@ npm run lint
 npm run typecheck
 ```
 
-The test uses an isolated in-memory database and a temporary HTTP port. ESLint checks client and server JavaScript. TypeScript checks server and test JavaScript with the request declarations.
+## Hosted setup
 
-## Hosting
+Use a dedicated Clerk application with verified email, password and Google enabled. In a fresh Supabase project, generate a random server token with `openssl rand -hex 32`. Set FOLIO_TOKEN and calculate its digest with `printf %s "$FOLIO_TOKEN" | openssl dgst -sha256`. Replace TOKEN_SHA256_HEX in private.sql with just the 64 hex characters and run once. The older supabase.sql describes the original demo table only.
 
-Run a single instance with a writable persistent disk. The included Dockerfile defaults to port 3100. On Railway attach a volume at /data before starting and expose the service over HTTPS. The server uses RAILWAY_VOLUME_MOUNT_PATH when set. An ephemeral disk loses changes on redeploy. Do not expose private data through this simulated identity model.
+Set these variables in the server environment or a local .env file. Keep credentials out of Git and archives.
 
-## Optional Supabase storage
+- SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and FOLIO_TOKEN
+- CLERK_SECRET_KEY and NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+- FOLIO_ORIGIN for a different deployment origin, including HTTPS and no trailing slash
+- FOLIO_ADMIN_EMAILS for a comma-separated allowlist of trusted, verified primary addresses
 
-The downloadable project defaults to seeded SQLite. For a fresh hosted installation, generate a random token with `openssl rand -hex 32`. Keep it server-side. Compute its digest with `printf %s "$FOLIO_TOKEN" | openssl dgst -sha256` after setting the variable. Substitute only the resulting 64 hex characters for TOKEN_SHA256_HEX in supabase.sql and run the migration once in Supabase SQL Editor. This creates an empty table. Create a document in the UI to start.
+Deploy the project root to Vercel. Redeploy after environment changes. For real customer use configure a production Clerk instance with your domain and Google credentials.
 
-Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and FOLIO_TOKEN in the server environment or a private .env file alongside server.js. Restart with npm start. When configured the app uses Supabase exclusively and does not require a volume. Never distribute .env. Existing SQLite files remain separate.
+## Administration
+
+Allowlisted users see Manage users in the sidebar. Search accounts, review join dates and last sign-ins, suspend or restore access, revoke active sessions or require a password change at the next password login. The panel does not expose passwords, recovery codes or document contents. No admin is assigned automatically. The server checks the active session and current verified email on each request.

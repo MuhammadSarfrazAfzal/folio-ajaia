@@ -10,7 +10,13 @@
     <script defer src="/icons.js"></script>
     <script defer src="/app.js"></script>
   </head>
-  <body>
+  <body class="locked">
+    <div id="gate">
+      <div class="brand">
+        <span><i data-lucide="layers"></i></span>Folio
+      </div>
+      <div id="login">Opening your workspace…</div>
+    </div>
     <aside>
       <div class="brand">
         <span><i data-lucide="layers"></i></span>Folio<button
@@ -30,6 +36,8 @@
         ><input type="search" id="search" placeholder="Search documents"
       /></label>
       <nav></nav>
+      <button hidden id="admin">Manage users</button>
+      <button hidden id="logout">Sign out</button>
       <div class="profile">
         <b id="avatar"></b>
         <div><strong id="name"></strong><small>Switch demo user</small></div>
@@ -97,6 +105,23 @@
       <h2>Document access</h2>
       <p></p>
       <div id="people"></div>
+    </dialog>
+    <dialog id="panel">
+      <div class="panelhead">
+        <h2>User management</h2>
+        <button id="exit">Close</button>
+      </div>
+      <input
+        type="search"
+        placeholder="Search name or email"
+        aria-label="Search accounts"
+        id="findUser"
+      />
+      <p id="summary" role="status"></p>
+      <div id="accounts"></div>
+      <div class="panelhead">
+        <button id="prev">Previous</button><button id="next">Next</button>
+      </div>
     </dialog>
     <div role="alert" hidden></div>
   </body>

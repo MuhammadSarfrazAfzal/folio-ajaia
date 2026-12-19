@@ -2,5 +2,5 @@
   "framework": null,
   "buildCommand": "node build-assets.js",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/api/docs/:path*", "destination": "/api" }]
+  "rewrites": [{ "source": "/api/:path*", "destination": "/api" }]
 }

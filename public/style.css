@@ -392,3 +392,85 @@ header button {
     width: 94px;
   }
 }
+[hidden],
+body:not(.locked) #gate,
+.locked aside,
+.locked main {
+  display: none !important;
+}
+#gate {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  background: #f6f6fb;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: auto;
+  padding: 6vh 8px;
+}
+#gate .brand {
+  margin-bottom: 12px;
+}
+#login {
+  max-width: 100%;
+}
+.profile > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile[role="button"] {
+  cursor: pointer;
+}
+.profile strong {
+  white-space: nowrap;
+}
+#people div,
+#accounts > div {
+  overflow-wrap: anywhere;
+}
+#people form,
+.panelhead,
+#accounts > div > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#people input,
+#findUser {
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 8px;
+  flex: 1;
+}
+#people input:focus,
+#findUser:focus {
+  border-color: var(--ink);
+}
+#people button {
+  flex: none;
+}
+#panel {
+  width: min(680px, 96vw);
+  max-height: 90dvh;
+}
+.panelhead {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+#accounts > div {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+#accounts button {
+  background: #efedff;
+  color: #5343ad;
+  font-size: 12px;
+  padding: 8px;
+  margin-top: 8px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

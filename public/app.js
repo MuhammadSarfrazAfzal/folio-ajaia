@@ -27,15 +27,32 @@ let dirty = false,
   timer,
   notice,
   conflict = false;
-async function api(url = "", body, method = body ? "PUT" : "GET") {
-  const res = await fetch("/api/docs" + url, {
+let secured = false;
+async function api(
+  url = "",
+  body,
+  method = body ? "PUT" : "GET",
+  base = "/api/docs",
+) {
+  let authHeader = { "X-User": user };
+  if (secured) {
+    if (Clerk.user?.id !== user)
+      throw Error("Your account changed. Reload this page.");
+    authHeader = {
+      Authorization: "Bearer " + (await Clerk.session.getToken()),
+    };
+  }
+  const res = await fetch(base + url, {
     method,
-    headers: { "X-User": user, "Content-Type": "application/json" },
+    headers: { ...authHeader, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok)
     throw new Error(
       {
+        401: "Your session expired. Sign in again.",
+        403: "Access denied.",
+        422: "Enter the primary email of an active Folio account.",
         409: "Newer edits exist. Save a copy to keep yours.",
         404: "Document unavailable. Access may have changed.",
         413: "Document too large. Shorten it and retry.",
@@ -147,19 +164,23 @@ async function navigate(action, next = user, copy = false) {
     const list = await api();
     const selected = list.docs.find((d) => d.id === id) || list.docs[0];
     const current = selected ? await api("/" + selected.id) : null;
-    users = list.users;
+    users = secured ? { ...list.users, ...current?.names } : list.users;
+    $("#admin").hidden = !list.account?.admin;
     docs = list.docs;
     doc = current;
     dirty = conflict = false;
-    sessionStorage.user = user;
+    if (!secured) sessionStorage.user = user;
     sessionStorage["doc" + user] = doc?.id || 0;
-    picker.replaceChildren(...users.map((name, i) => new Option(name, i)));
+    if (!secured)
+      picker.replaceChildren(...users.map((name, i) => new Option(name, i)));
     picker.value = user;
     $("#name").textContent = users[user];
-    $("#avatar").textContent = users[user]
-      .split(" ")
-      .map((s) => s[0])
-      .join("");
+    $("#avatar").textContent = secured
+      ? users[user].slice(0, 2).toUpperCase()
+      : users[user]
+          .split(" ")
+          .map((s) => s[0])
+          .join("");
     $("#search").value = "";
     title.disabled = $("#share").disabled = !doc;
     title.value = doc?.title || "";
@@ -173,7 +194,7 @@ async function navigate(action, next = user, copy = false) {
     $("[role=alert]").hidden = true;
     $("section").scrollTop = 0;
     $("#owner").textContent = doc
-      ? "Owner · " + users[doc.owner]
+      ? "Owner · " + (users[doc.owner] || "Unavailable account")
       : "No documents";
     $("#share").lastChild.textContent =
       doc?.owner === user ? "Share" : "Access";
@@ -274,7 +295,34 @@ function access() {
     ? "Choose who can edit this document."
     : "Only the owner can change access.";
   $("#people").replaceChildren();
-  users.forEach((name, i) => {
+  if (secured && owner) {
+    const form = document.createElement("form");
+    form.innerHTML =
+      '<input type="email" required maxlength="254" placeholder="Registered email" aria-label="Editor email"><button class="primary">Share</button>';
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      form.lastChild.disabled = true;
+      const email = form.firstChild.value.trim();
+      const target = doc;
+      try {
+        const { member } = await api("/" + target.id + "/access", {
+          grant: true,
+          email,
+        });
+        if (doc !== target) return;
+        users[member] = email;
+        if (!doc.members.includes(member)) doc.members.push(member);
+        access();
+      } catch (err) {
+        $("dialog p").textContent = err.message;
+        form.lastChild.disabled = false;
+      }
+    };
+    $("#people").append(form);
+  }
+  Object.entries(users).forEach(([key, name]) => {
+    const i = secured ? key : Number(key);
+    if (secured && i !== doc.owner && !doc.members.includes(i)) return;
     const granted = doc.members.includes(i);
     if (!owner && !granted && i !== doc.owner) return;
     const row = document.createElement("div");
@@ -318,4 +366,182 @@ $("#share").onclick = () => {
     dialog.showModal();
   }
 };
-navigate(() => Number(sessionStorage["doc" + user]));
+
+const panel = $("#panel");
+let page = 0,
+  requestId = 0;
+$("#admin").onclick = () => {
+  panel.showModal();
+  page = 0;
+  loadUsers();
+};
+$("#exit").onclick = () => panel.close();
+$("#prev").onclick = () => {
+  page--;
+  loadUsers();
+};
+$("#next").onclick = () => {
+  page++;
+  loadUsers();
+};
+let searchTimer;
+$("#findUser").oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    page = 0;
+    loadUsers();
+  }, 350);
+};
+async function loadUsers(message = "") {
+  const ticket = ++requestId;
+  const summary = $("#summary");
+  summary.textContent = "Loading accounts…";
+  $("#accounts").replaceChildren();
+  $("#prev").disabled = $("#next").disabled = true;
+  try {
+    const result = await api(
+      "?page=" + page + "&q=" + encodeURIComponent($("#findUser").value),
+      undefined,
+      "GET",
+      "/api/admin/users",
+    );
+    if (ticket !== requestId) return;
+    summary.textContent =
+      message + result.totalCount + " accounts · Page " + (page + 1);
+    $("#prev").disabled = page === 0;
+    $("#next").disabled = (page + 1) * 20 >= result.totalCount;
+    for (const u of result.accounts) {
+      const row = document.createElement("div");
+      row.innerHTML = "<strong></strong><small></small><div></div>";
+      row.firstChild.textContent =
+        u.email +
+        " · " +
+        (u.admin
+          ? "Admin"
+          : u.banned
+            ? "Suspended"
+            : u.verified
+              ? "Active"
+              : "Unverified");
+      const date = (n) => (n ? new Date(n).toLocaleString() : "Never");
+      row.children[1].textContent =
+        "Joined " +
+        date(u.created) +
+        " · Last sign-in " +
+        date(u.last) +
+        (u.google ? " · Google" : "") +
+        (u.password ? " · Password" : "");
+      const actions = u.banned
+        ? { restore: "Restore access" }
+        : {
+            signout: "Sign out everywhere",
+            ...(u.password ? { reset: "Require password reset" } : {}),
+            suspend: "Suspend",
+          };
+      if (!u.admin)
+        for (const [action, label] of Object.entries(actions)) {
+          const button = document.createElement("button");
+          button.textContent = label;
+          button.onclick = async () => {
+            if (
+              !confirm(
+                label +
+                  " for " +
+                  u.email +
+                  "?" +
+                  (action === "reset"
+                    ? " This signs them out and requires a new password on their next password sign-in."
+                    : ""),
+              )
+            )
+              return;
+            button.disabled = true;
+            try {
+              await api("/" + u.id, { action }, "POST", "/api/admin/users");
+              await loadUsers("Account updated. ");
+            } catch (e) {
+              summary.textContent = e.message;
+              button.disabled = false;
+            }
+          };
+          row.lastChild.append(button);
+        }
+      $("#accounts").append(row);
+    }
+  } catch (e) {
+    if (ticket === requestId) summary.textContent = e.message;
+  }
+}
+function script(url, key) {
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = url;
+    tag.crossOrigin = "anonymous";
+    if (key) tag.dataset.clerkPublishableKey = key;
+    tag.onload = resolve;
+    tag.onerror = () => reject(Error("Sign-in could not load."));
+    document.head.append(tag);
+  });
+}
+async function start() {
+  const { key } = await (await fetch("/api/config")).json();
+  if (key) {
+    secured = true;
+    const domain = atob(key.split("_")[2]).replace(/\$$/, "");
+    const base = "https://" + domain + "/npm/@clerk/";
+    await script(base + "ui@1/dist/ui.browser.js");
+    await script(base + "clerk-js@6/dist/clerk.browser.js", key);
+    await Clerk.load({
+      localization: {
+        signIn: {
+          start: {
+            title: "Sign in to Folio",
+            titleCombined: "Sign in to Folio",
+          },
+        },
+        signUp: { start: { title: "Create a Folio account" } },
+      },
+      ui: { ClerkUI: window.__internal_ClerkUICtor },
+    });
+    if (!Clerk.user || !Clerk.session || Clerk.session.status !== "active") {
+      $("#login").replaceChildren();
+      Clerk.mountSignIn($("#login"), {
+        routing: "hash",
+        forceRedirectUrl: location.origin,
+        signUpForceRedirectUrl: location.origin,
+      });
+      return;
+    }
+    user = Clerk.user.id;
+    picker.remove();
+    $(".profile svg")?.remove();
+    $(".profile small").textContent = "Manage account";
+    $(".profile").role = "button";
+    $(".profile").tabIndex = 0;
+    $(".profile").onclick = () => Clerk.openUserProfile();
+    $(".profile").onkeydown = (e) => {
+      if (e.key === "Enter") Clerk.openUserProfile();
+    };
+    $("#logout").hidden = false;
+    $("#logout").onclick = async () => {
+      try {
+        await flush();
+        await Clerk.signOut({ redirectUrl: location.origin });
+      } catch (e) {
+        warn(e);
+      }
+    };
+    Clerk.addListener(({ user: active }) => {
+      if (active?.id !== user) {
+        document.body.classList.add("locked");
+        location.reload();
+      }
+    });
+  }
+  document.body.classList.remove("locked");
+  await navigate(() => Number(sessionStorage["doc" + user]));
+}
+start().catch(() => {
+  $("#login").textContent =
+    "Unable to open Folio. Refresh the page to try again.";
+});
