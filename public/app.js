@@ -492,6 +492,20 @@ async function start() {
     await script(base + "ui@1/dist/ui.browser.js");
     await script(base + "clerk-js@6/dist/clerk.browser.js", key);
     await Clerk.load({
+      appearance: {
+        variables: {
+          fontFamily: "Plex, sans-serif",
+          colorPrimary: "var(--hover)",
+          colorBackground: "var(--surface)",
+          colorForeground: "var(--text)",
+          colorMutedForeground: "var(--muted)",
+          colorInput: "var(--surface)",
+          colorInputForeground: "var(--text)",
+          colorNeutral: "var(--text)",
+          colorDanger: "var(--danger)",
+          borderRadius: "8px",
+        },
+      },
       localization: {
         signIn: {
           start: {
@@ -505,11 +519,20 @@ async function start() {
     });
     if (!Clerk.user || !Clerk.session || Clerk.session.status !== "active") {
       $("#login").replaceChildren();
-      Clerk.mountSignIn($("#login"), {
-        routing: "hash",
-        forceRedirectUrl: location.origin,
-        signUpForceRedirectUrl: location.origin,
-      });
+      const options = { routing: "hash", forceRedirectUrl: location.origin };
+      if (new URLSearchParams(location.search).has("signup")) {
+        Clerk.mountSignUp($("#login"), {
+          ...options,
+          signInUrl: location.origin + "/",
+          signInForceRedirectUrl: location.origin,
+        });
+      } else {
+        Clerk.mountSignIn($("#login"), {
+          ...options,
+          signUpUrl: location.origin + "/?signup",
+          signUpForceRedirectUrl: location.origin,
+        });
+      }
       return;
     }
     user = Clerk.user.id;

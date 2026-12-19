@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Folio · Documents</title>
+    <title>Folio · 8StarOS</title>
+    <link rel="icon" href="/mark.svg" />
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/editor.css" />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/editor.js"></script>
@@ -12,17 +14,50 @@
   </head>
   <body class="locked">
     <div id="gate">
-      <div class="brand">
-        <span><i data-lucide="layers"></i></span>Folio
+      <button class="theme-switch" aria-label="Switch theme">
+        <i data-lucide="moon"></i><i data-lucide="sun"></i>
+      </button>
+      <div class="auth-card">
+        <div class="brand">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 100"
+            fill="none"
+            stroke-width="12"
+            stroke-linecap="round"
+          >
+            <path
+              stroke="var(--accent)"
+              d="M60 18 C80 20 82 43 61 50 M40 84 C20 82 18 59 39 52"
+            />
+            <path
+              stroke="currentColor"
+              d="M60 18 C38 18 33 41 50 51 C67 61 62 84 40 84"
+            /></svg
+          >8StarOS<span>Folio</span>
+        </div>
+        <div id="login">Opening your workspace…</div>
       </div>
-      <div id="login">Opening your workspace…</div>
     </div>
     <aside>
       <div class="brand">
-        <span><i data-lucide="layers"></i></span>Folio<button
-          id="close"
-          aria-label="Close sidebar"
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          fill="none"
+          stroke-width="12"
+          stroke-linecap="round"
         >
+          <path
+            stroke="var(--accent)"
+            d="M60 18 C80 20 82 43 61 50 M40 84 C20 82 18 59 39 52"
+          />
+          <path
+            stroke="currentColor"
+            d="M60 18 C38 18 33 41 50 51 C67 61 62 84 40 84"
+          /></svg
+        >8StarOS<span>Folio</span
+        ><button id="close" aria-label="Close sidebar">
           <i data-lucide="x"></i>
         </button>
       </div>
@@ -36,8 +71,8 @@
         ><input type="search" id="search" placeholder="Search documents"
       /></label>
       <nav></nav>
-      <button hidden id="admin">Manage users</button>
-      <button hidden id="logout">Sign out</button>
+      <button hidden id="admin"><i data-lucide="users"></i>Manage users</button>
+      <button hidden id="logout"><i data-lucide="log-out"></i>Sign out</button>
       <div class="profile">
         <b id="avatar"></b>
         <div><strong id="name"></strong><small>Switch demo user</small></div>
@@ -57,7 +92,9 @@
           placeholder="Untitled document"
         />
         <button id="status" aria-live="polite"></button>
-        <button class="primary" id="share">
+        <button class="theme-switch" aria-label="Switch theme">
+          <i data-lucide="moon"></i><i data-lucide="sun"></i></button
+        ><button class="primary" id="share">
           <i data-lucide="user-plus"></i>Share
         </button>
       </header>

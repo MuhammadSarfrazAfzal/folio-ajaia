@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test",
     "start": "node server.js",
-    "lint": "eslint server*.js identity.js supabase.js public/app.js api/index.js build-assets.js",
+    "lint": "eslint server*.js identity.js supabase.js public/app.js public/theme.js api/index.js build-assets.js",
     "typecheck": "tsc --allowJs --checkJs --noEmit --skipLibCheck --target es2022 --module commonjs --resolveJsonModule request.d.ts server*.js api/index.js build-assets.js"
   },
   "keywords": [],
