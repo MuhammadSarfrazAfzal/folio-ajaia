@@ -275,7 +275,10 @@ title.onblur = () => {
   title.value = title.value.trim() || "Untitled document";
 };
 title.onkeydown = (e) => {
-  if (e.key === "Enter") editor.focus();
+  if (e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    editor.focus();
+  }
 };
 editor.on("text-change", changed);
 window.onbeforeunload = (e) => {
